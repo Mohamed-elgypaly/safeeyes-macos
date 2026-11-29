@@ -1,49 +1,69 @@
-# SafeEyes for macOS (Native)
+# SafeEyes for macOS
 
-SafeEyes is a 100% native macOS menu-bar utility designed to prevent digital eye strain and Repetitive Strain Injury (RSI). Built using pure Swift, SwiftUI, AppKit, and Combine — with zero third-party dependencies, no Python runtime, and no GTK.
+A native macOS sister port of [SafeEyes](https://github.com/slgobinath/safeeyes) designed to prevent digital eye strain and Repetitive Strain Injury (RSI). Written in Swift, SwiftUI, AppKit, and Combine with zero third-party dependencies — no Python runtime and no GTK required.
+
+---
+
+## Screenshots
+
+### Short Break Overlay
+![SafeEyes Short Break Overlay](docs/screenshots/break-overlay.png)
+
+### Long Break (Strict Mode)
+![SafeEyes Strict Mode Overlay](docs/screenshots/strict-mode-overlay.png)
+
+### Native Settings (English & Arabic RTL)
+
+| Settings — Breaks (English) | Settings — Breaks (Arabic RTL) |
+| :---: | :---: |
+| ![SafeEyes Settings English](docs/screenshots/settings-breaks.png) | ![SafeEyes Settings Arabic RTL](docs/screenshots/settings-arabic-rtl.png) |
 
 ---
 
 ## Features
 
-- **Menu Bar Resident (`LSUIElement`):** Runs cleanly in the menu bar with dynamic status countdowns and live icon updates.
-- **Scientifically Proven Intervals:** Configurable short breaks (e.g. 20-20-20 rule) and periodic long restorative breaks.
-- **Pure Functional Reducer Architecture:** Driven by `BreakScheduler.reduce` — 100% unit-tested and deterministic.
-- **Hardware-Accelerated Fullscreen Overlays:** Custom `BreakWindow` shields every connected display, floating above the Dock, menu bar, and native fullscreen Spaces.
-- **Smart Idle Detection:** Tracks system inactivity via `CGEventSource` without needing Accessibility or Input Monitoring permissions. Naturally credits time away toward your breaks.
-- **Strict Mode with Emergency Safety Valve:** Prevents break avoidance and locks app-switching shortcuts. In an emergency, holding `⌥⌘⇧E` (Option + Command + Shift + E) for 5 seconds force-skips the break.
-- **Multi-Monitor Awareness:** Automatically reconstructs overlay viewports when displays are hot-plugged or resolution changes.
-- **Accessibility & Reduce Motion:** Fully tagged with VoiceOver elements, values, and hints; honors system-wide Reduce Motion preferences.
-- **Localization & Right-to-Left (RTL):** Comprehensive English and Arabic support via String Catalogs (`Localizable.xcstrings`), with full bidirectional and RTL dynamic layout adaptation.
-- **Launch at Login:** Seamlessly integrates with Apple's modern `SMAppService` with approval status warnings.
-- **System Event Awareness:** Automatically pauses and credits breaks on system sleep, display sleep, and screen lock/unlock.
+- **Menu Bar App (`LSUIElement`):** Lives quietly in the macOS menu bar with a live countdown timer and dynamic status icon (no Dock icon or Cmd+Tab clutter).
+- **Short & Long Breaks:** Configurable short breaks (e.g., 20-20-20 rule) and periodic long breaks with built-in eye and stretching exercise prompts.
+- **Multi-Monitor Fullscreen Overlays:** Shields all connected displays across native fullscreen Spaces, and automatically rebuilds overlays when monitors are plugged in, unplugged, or resized.
+- **Smart Idle & System Awareness:** Detects inactivity via `CGEventSource` (no Accessibility permission required) and pauses/credits breaks across system sleep, display sleep, and screen lock/unlock.
+- **Strict Mode with Emergency Exit:** Locks app-switching shortcuts and hides the Dock/menu bar during breaks. Holding `⌥⌘⇧E` (Option + Command + Shift + E) for 5 seconds force-skips a break in an emergency.
+- **Localization & Accessibility:** Native English and Arabic localization (`Localizable.xcstrings`) with full RTL layout support, VoiceOver labels/hints, and Reduce Motion support.
+- **Launch at Login:** Uses macOS `SMAppService` with approval status detection.
+- **Deterministic Core:** Break scheduling is driven by a pure reducer (`BreakScheduler.reduce`) covered by 30 automated unit and integration tests.
 
 ---
 
 ## System Requirements
 
-- **Operating System:** macOS 13.0 (Ventura) or newer
-- **Architecture:** Apple Silicon (arm64) and Intel (x86_64)
-- **Build Tools:** [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`) and Xcode 15+
+- **OS:** macOS 13.0 (Ventura) or newer
+- **Architecture:** Apple Silicon (`arm64`) and Intel (`x86_64`)
+- **Build Tools:** Xcode 15+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`)
 
 ---
 
-## Building and Running
+## Building and Running from Source
 
-### 1. Generate Xcode Project
-We use **XcodeGen** so that project files are generated deterministically:
+### 1. Generate the Xcode Project
 ```bash
 xcodegen generate
 ```
 
 ### 2. Build via Command Line
 ```bash
-xcodebuild -scheme SafeEyes build
+xcodebuild build \
+  -project SafeEyes.xcodeproj \
+  -scheme SafeEyes \
+  -destination 'platform=macOS' \
+  CODE_SIGNING_ALLOWED=NO
 ```
 
-### 3. Run Unit Tests
+### 3. Run the Test Suite
 ```bash
-xcodebuild test -scheme SafeEyes
+xcodebuild test \
+  -project SafeEyes.xcodeproj \
+  -scheme SafeEyes \
+  -destination 'platform=macOS' \
+  CODE_SIGNING_ALLOWED=NO
 ```
 
 ### 4. Open in Xcode
@@ -51,34 +71,33 @@ xcodebuild test -scheme SafeEyes
 open SafeEyes.xcodeproj
 ```
 
+> **Unsigned / Open-Source Builds & Gatekeeper:** You do not need a paid Apple Developer account to build or run SafeEyes locally. If you share an unsigned build, macOS Gatekeeper can be bypassed on first launch via right-click → **Open**, or by running `xattr -cr SafeEyes.app`.
+
 ---
 
 ## Strict Mode & Emergency Exit
 
 When **Strict Mode** is enabled:
-- Break overlays lock down the screen and hide the Dock and Menu Bar.
-- System hotkeys (⌘Tab, ⌘Q, ⌘H, Esc) and mouse clicks outside buttons are swallowed.
-- Postponing and regular skipping are disabled.
+- Break overlays cover all displays and hide the Dock and menu bar.
+- App-switching shortcuts (`⌘Tab`, `⌘Q`, `⌘H`, `Esc`) are blocked while a break is active.
+- Regular skip and postpone actions are disabled.
 
-### Emergency Exit Shortcut
-If you must urgently return to your desktop during a strict break:
-> **Hold `⌥⌘⇧E` (Option + Command + Shift + E) continuously for 5 seconds.**
-> SafeEyes will detect the sustained hold, safely dismiss the overlay, and log the emergency override.
+**Emergency Exit:** Hold `⌥⌘⇧E` (**Option + Command + Shift + E**) continuously for **5 seconds** to safely dismiss the overlay and resume your desktop.
 
 ---
 
 ## Permissions & Privacy
 
-SafeEyes respects your privacy:
-- **No Accessibility Permissions Required:** Idle tracking uses `CGEventSource.secondsSinceLastEventType` which requires zero special permissions.
-- **No Input Monitoring Required:** Keystrokes are never recorded or logged.
-- **Notifications (Optional):** Prompts on first launch to deliver pre-break notifications.
+- **No Accessibility permission required:** Idle detection uses `CGEventSource.secondsSinceLastEventType`.
+- **No Input Monitoring permission required:** Keystrokes are never logged or recorded.
+- **Notifications (optional):** Requested on first launch to show pre-break alerts.
 
 ---
 
 ## Packaging a Release
 
-To build a notarized DMG for distribution:
+To build a release archive and DMG (signing and notarization are optional — omit the environment variables for an unsigned local DMG):
+
 ```bash
 export DEVELOPER_ID_APPLICATION="Developer ID Application: Your Name (TEAMID)"
 export NOTARY_APPLE_ID="your-apple-id@example.com"
@@ -90,19 +109,12 @@ export NOTARY_TEAM_ID="TEAMID"
 
 ---
 
-## Legacy Python Implementation
-
-The original cross-platform Python implementation has been preserved in [README_PYTHON_LEGACY.md](README_PYTHON_LEGACY.md).
-
----
-
 ## License
 
-SafeEyes is open-source software licensed under the [GNU General Public License v3.0](LICENSE).
+SafeEyes for macOS is free software licensed under the [GNU General Public License v3.0](LICENSE).
 
 ---
 
-## Acknowledgments / Credits
+## Acknowledgments
 
-This project's architecture and initial foundation are heavily inspired by and built upon the original [SafeEyes](https://github.com/slgobinath/safeeyes) project. Special thanks to the original developers and contributors for their great foundational work.
-
+SafeEyes for macOS is a sister macOS port inspired by the original cross-platform [SafeEyes](https://github.com/slgobinath/safeeyes) project by Gobinath Loganathan and contributors. For Linux support, please visit the upstream [slgobinath/safeeyes](https://github.com/slgobinath/safeeyes) repository.

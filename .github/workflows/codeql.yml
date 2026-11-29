@@ -2,16 +2,16 @@ name: "CodeQL Security Scan"
 
 on:
   push:
-    branches: [ "main", "master" ]
+    branches: [ "main" ]
   pull_request:
-    branches: [ "main", "master" ]
+    branches: [ "main" ]
   schedule:
     - cron: '30 3 * * 1'
 
 jobs:
   analyze:
-    name: Analyze (Python)
-    runs-on: ubuntu-latest
+    name: Analyze (Swift)
+    runs-on: macos-15
     permissions:
       actions: read
       contents: read
@@ -21,10 +21,25 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v3
         with:
-          languages: python
+          languages: swift
+          build-mode: manual
+
+      - name: Build for CodeQL
+        run: |
+          xcodebuild build \
+            -project SafeEyes.xcodeproj \
+            -scheme SafeEyes \
+            -destination 'platform=macOS' \
+            CODE_SIGNING_ALLOWED=NO
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v3

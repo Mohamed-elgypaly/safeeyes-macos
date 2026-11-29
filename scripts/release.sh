@@ -43,7 +43,7 @@ cp -R "${ARCHIVE_PATH}/Products/Applications/${APP_NAME}.app" "${EXPORT_PATH}/"
 if [ -n "${DEVELOPER_ID_APPLICATION}" ]; then
     echo "==> 5. Signing application bundle with Developer ID: ${DEVELOPER_ID_APPLICATION}..."
     codesign --force --deep --options runtime \
-        --entitlements "SafeEyes/Support/SafeEyes.entitlements" \
+        --entitlements "safeeyes/Support/SafeEyes.entitlements" \
         --sign "${DEVELOPER_ID_APPLICATION}" \
         "${APP_PATH}"
 
