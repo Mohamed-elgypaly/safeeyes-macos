@@ -22,14 +22,27 @@ A native macOS sister port of [SafeEyes](https://github.com/slgobinath/safeeyes)
 
 ## Features
 
-- **Menu Bar App (`LSUIElement`):** Lives quietly in the macOS menu bar with a live countdown timer and dynamic status icon (no Dock icon or Cmd+Tab clutter).
+- **Menu Bar App (`LSUIElement`) + Direct Settings Access:** Lives quietly in the macOS menu bar with a live countdown timer (no Dock clutter). If your menu bar is crowded or hidden behind a MacBook notch, re-launching **SafeEyes** from Spotlight/Applications — or running `open -a SafeEyes --args --settings` — opens **SafeEyes Settings** directly.
+- **Explicit `Cancel / Apply / OK` Settings Session Controls:** Preview edits immediately with full session snapshot rollback via **Cancel** or explicit commit via **Apply / OK**.
 - **Short & Long Breaks:** Configurable short breaks (e.g., 20-20-20 rule) and periodic long breaks with built-in eye and stretching exercise prompts.
 - **Multi-Monitor Fullscreen Overlays:** Shields all connected displays across native fullscreen Spaces, and automatically rebuilds overlays when monitors are plugged in, unplugged, or resized.
 - **Smart Idle & System Awareness:** Detects inactivity via `CGEventSource` (no Accessibility permission required) and pauses/credits breaks across system sleep, display sleep, and screen lock/unlock.
 - **Strict Mode with Emergency Exit:** Locks app-switching shortcuts and hides the Dock/menu bar during breaks. Holding `⌥⌘⇧E` (Option + Command + Shift + E) for 5 seconds force-skips a break in an emergency.
 - **Localization & Accessibility:** Native English and Arabic localization (`Localizable.xcstrings`) with full RTL layout support, VoiceOver labels/hints, and Reduce Motion support.
 - **Launch at Login:** Uses macOS `SMAppService` with approval status detection.
-- **Deterministic Core:** Break scheduling is driven by a pure reducer (`BreakScheduler.reduce`) covered by 30 automated unit and integration tests.
+- **Deterministic Core:** Break scheduling is driven by a pure reducer (`BreakScheduler.reduce`) covered by 32 automated unit and integration tests.
+
+---
+
+## Download (`v1.0.0` DMG)
+
+1. Download **`SafeEyes.dmg`** from [GitHub Releases](https://github.com/Mohamed-elgypaly/safeeyes-macos/releases/latest).
+2. Drag **`SafeEyes.app`** into `/Applications`.
+3. Because open-source builds are distributed without a paid Apple Developer ID certificate, clear Gatekeeper quarantine once before first launch:
+   ```bash
+   xattr -cr /Applications/SafeEyes.app
+   open /Applications/SafeEyes.app
+   ```
 
 ---
 

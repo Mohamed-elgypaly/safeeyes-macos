@@ -111,4 +111,39 @@ final class SettingsManagerTests: XCTestCase {
         manager.reset()
         XCTAssertEqual(manager.settings, AppSettings.default)
     }
+
+    func testSettingsViewModelApplyAndCancelParity() {
+        let manager = SettingsManager(defaults: testDefaults)
+        let fakeLogin = FakeLoginItem()
+        let vm = SettingsViewModel(settingsManager: manager, loginItemService: fakeLogin)
+
+        XCTAssertFalse(vm.hasUncommittedChanges)
+
+        // Live edit updates manager and marks session dirty
+        vm.shortBreakIntervalMinutes = 30
+        vm.strictMode = true
+        XCTAssertTrue(vm.hasUncommittedChanges)
+        XCTAssertEqual(manager.settings.shortBreakIntervalMinutes, 30)
+        XCTAssertTrue(manager.settings.strictMode)
+
+        // Cancel reverts back to baseline snapshot
+        vm.cancelChanges()
+        XCTAssertFalse(vm.hasUncommittedChanges)
+        XCTAssertEqual(manager.settings.shortBreakIntervalMinutes, AppSettings.default.shortBreakIntervalMinutes)
+        XCTAssertFalse(manager.settings.strictMode)
+
+        // Apply commits new baseline snapshot
+        vm.shortBreakIntervalMinutes = 45
+        XCTAssertTrue(vm.hasUncommittedChanges)
+        vm.applyChanges()
+        XCTAssertFalse(vm.hasUncommittedChanges)
+        vm.cancelChanges()
+        XCTAssertEqual(manager.settings.shortBreakIntervalMinutes, 45)
+    }
+
+    func testLaunchArgumentsOpenSettingsFlag() {
+        XCTAssertTrue(AppCoordinator.shouldOpenSettingsOnLaunch(arguments: ["/Applications/SafeEyes.app/Contents/MacOS/SafeEyes", "--settings"]))
+        XCTAssertTrue(AppCoordinator.shouldOpenSettingsOnLaunch(arguments: ["SafeEyes", "--config"]))
+        XCTAssertFalse(AppCoordinator.shouldOpenSettingsOnLaunch(arguments: ["SafeEyes"]))
+    }
 }

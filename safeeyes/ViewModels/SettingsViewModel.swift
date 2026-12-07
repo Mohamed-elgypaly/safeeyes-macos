@@ -79,6 +79,10 @@ public final class SettingsViewModel: ObservableObject {
         strictMode
     }
 
+    /// True when current settings differ from the snapshot captured when Settings opened
+    @Published public private(set) var hasUncommittedChanges: Bool = false
+
+    private var baselineSnapshot: AppSettings
     private var isPulling = false
 
     public init(
@@ -88,6 +92,7 @@ public final class SettingsViewModel: ObservableObject {
         self.settingsManager = settingsManager
         self.loginItemService = loginItemService
         let s = settingsManager.settings
+        self.baselineSnapshot = s
 
         // Initialize all published properties from current settings
         self.shortBreakIntervalMinutes = s.shortBreakIntervalMinutes
@@ -228,6 +233,35 @@ public final class SettingsViewModel: ObservableObject {
 
         // Pull back validated values (clamping may have adjusted them)
         pullFromSettings()
+        refreshDirtyState()
+    }
+
+    private func refreshDirtyState() {
+        hasUncommittedChanges = (settingsManager.settings != baselineSnapshot)
+    }
+
+    /// Captures the current persisted settings as the baseline for Apply / OK / Cancel
+    public func beginEditingSession() {
+        baselineSnapshot = settingsManager.settings
+        pullFromSettings()
+        refreshDirtyState()
+    }
+
+    /// Explicitly commits pending edits to the session baseline (Apply / OK)
+    public func applyChanges() {
+        pushChange()
+        baselineSnapshot = settingsManager.settings
+        refreshDirtyState()
+    }
+
+    /// Reverts any edits made during the current Settings session back to the baseline (Cancel)
+    public func cancelChanges() {
+        let snapshot = baselineSnapshot
+        settingsManager.update { s in
+            s = snapshot
+        }
+        pullFromSettings()
+        refreshDirtyState()
     }
 
     private func pullFromSettings() {
@@ -262,6 +296,8 @@ public final class SettingsViewModel: ObservableObject {
         isPulling = true
         appLanguage = Self.detectInitialLanguage()
         isPulling = false
+        baselineSnapshot = settingsManager.settings
+        refreshDirtyState()
     }
 
     /// Formatted display of long break duration in minutes

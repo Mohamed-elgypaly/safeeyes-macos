@@ -33,6 +33,7 @@ private enum SettingsTab: CaseIterable, Identifiable {
 
 struct SettingsRootView: View {
     @ObservedObject var viewModel: SettingsViewModel
+    var onClose: (() -> Void)? = nil
     @State private var selectedTab: SettingsTab = .breaks
 
     var body: some View {
@@ -56,11 +57,42 @@ struct SettingsRootView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            Divider()
+                .opacity(0.4)
+
+            // ── Action bar (Cancel / Apply / OK parity with upstream SafeEyes)
+            actionBar
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
         }
-        .frame(width: 480, height: 460)
+        .frame(width: 480, height: 500)
         .id(viewModel.appLanguage)
         .environment(\.locale, Locale(identifier: viewModel.appLanguage))
         .environment(\.layoutDirection, viewModel.appLanguage == "ar" ? .rightToLeft : .leftToRight)
+    }
+
+    private var actionBar: some View {
+        HStack(spacing: 10) {
+            Spacer()
+            Button("Cancel") {
+                viewModel.cancelChanges()
+                onClose?()
+            }
+            .keyboardShortcut(.cancelAction)
+
+            Button("Apply") {
+                viewModel.applyChanges()
+            }
+            .disabled(!viewModel.hasUncommittedChanges)
+
+            Button("OK") {
+                viewModel.applyChanges()
+                onClose?()
+            }
+            .buttonStyle(.borderedProminent)
+            .keyboardShortcut(.defaultAction)
+        }
     }
 
     // MARK: Tab bar

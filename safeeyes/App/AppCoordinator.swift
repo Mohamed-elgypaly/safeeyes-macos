@@ -87,6 +87,15 @@ final class AppCoordinator {
 
         // Start timer loop
         timerManager.start()
+
+        // Support `open -a SafeEyes --args --settings` for direct Settings access without menu bar
+        if Self.shouldOpenSettingsOnLaunch(arguments: CommandLine.arguments) {
+            openSettings()
+        }
+    }
+
+    nonisolated static func shouldOpenSettingsOnLaunch(arguments: [String]) -> Bool {
+        arguments.contains("--settings") || arguments.contains("--config")
     }
 
     func openSettings() {

@@ -7,6 +7,7 @@ import SwiftUI
 @MainActor
 public final class SettingsWindowController {
     private var window: NSWindow?
+    private var viewModel: SettingsViewModel?
     private let settingsManager: SettingsManager
 
     public init(settingsManager: SettingsManager) {
@@ -15,13 +16,17 @@ public final class SettingsWindowController {
 
     public func showWindow() {
         if let existing = window {
+            viewModel?.beginEditingSession()
             existing.makeKeyAndOrderFront(nil)
             activateApp()
             return
         }
 
-        let viewModel = SettingsViewModel(settingsManager: settingsManager)
-        let rootView = SettingsRootView(viewModel: viewModel)
+        let vm = SettingsViewModel(settingsManager: settingsManager)
+        self.viewModel = vm
+        let rootView = SettingsRootView(viewModel: vm) { [weak self] in
+            self?.closeWindow()
+        }
         let hostingController = NSHostingController(rootView: rootView)
 
         let newWindow = NSWindow(contentViewController: hostingController)
@@ -37,6 +42,10 @@ public final class SettingsWindowController {
         self.window = newWindow
         newWindow.makeKeyAndOrderFront(nil)
         activateApp()
+    }
+
+    public func closeWindow() {
+        window?.orderOut(nil)
     }
 
     private func activateApp() {
